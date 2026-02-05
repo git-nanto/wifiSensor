@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TinyPico-S3 Modular Sensor System &mdash; Specification</title>
+<style>
+  :root {
+    --clr-bg: #fdfdfd;
+    --clr-surface: #ffffff;
+    --clr-border: #e2e8f0;
+    --clr-text: #1e293b;
+    --clr-muted: #64748b;
+    --clr-accent: #2563eb;
+    --clr-accent-light: #eff6ff;
+    --clr-heading: #0f172a;
+    --clr-code-bg: #f8fafc;
+    --clr-tag-func: #059669;
+    --clr-tag-tech: #7c3aed;
+    --clr-tag-arch: #db2777;
+    --clr-yellow: #eab308;
+    --clr-green: #22c55e;
+    --clr-blue: #3b82f6;
+    --clr-red: #ef4444;
+    --clr-pink: #ec4899;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--clr-bg);
+    color: var(--clr-text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #fff;
+    padding: 3.5rem 2rem 3rem;
+    text-align: center;
+  }
+  .page-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin-bottom: .4rem;
+  }
+  .page-header .subtitle {
+    font-size: 1.05rem;
+    opacity: .8;
+    font-weight: 400;
+  }
+  .page-header .meta {
+    margin-top: 1.2rem;
+    font-size: .82rem;
+    opacity: .55;
+  }
+  .badge-row {
+    display: flex;
+    justify-content: center;
+    gap: .5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    padding: .2rem .7rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .badge-hw { background: #312e81; color: #c7d2fe; }
+  .badge-fw { background: #065f46; color: #a7f3d0; }
+  .badge-proto { background: #7c2d12; color: #fed7aa; }
+
+  /* ── Layout ── */
+  .wrapper {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    max-width: 1200px;
+    margin: 0 auto;
+    gap: 0;
+  }
+
+  /* ── Sidebar / TOC ── */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    border-right: 1px solid var(--clr-border);
+    padding: 1.5rem 1rem;
+    background: var(--clr-surface);
+    font-size: .82rem;
+  }
+  .sidebar h3 {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--clr-muted);
+    margin-bottom: .6rem;
+  }
+  .sidebar ul { list-style: none; }
+  .sidebar li { margin-bottom: .15rem; }
+  .sidebar a {
+    display: block;
+    padding: .3rem .5rem;
+    color: var(--clr-muted);
+    text-decoration: none;
+    border-radius: 4px;
+    transition: background .15s, color .15s;
+  }
+  .sidebar a:hover { background: var(--clr-accent-light); color: var(--clr-accent); }
+  .sidebar .toc-section { margin-bottom: 1rem; }
+  .sidebar .toc-section > a { font-weight: 600; color: var(--clr-text); }
+  .sidebar .toc-sub { padding-left: .6rem; }
+  .toc-tag {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .toc-tag-func { background: var(--clr-tag-func); }
+  .toc-tag-tech { background: var(--clr-tag-tech); }
+  .toc-tag-arch { background: var(--clr-tag-arch); }
+
+  /* ── Main Content ── */
+  .content {
+    padding: 2.5rem 3rem 4rem;
+    min-width: 0;
+  }
+
+  /* ── Section Headings ── */
+  .spec-part {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    margin: 3rem 0 1.5rem;
+    padding-bottom: .6rem;
+    border-bottom: 2px solid var(--clr-border);
+  }
+  .spec-part:first-child { margin-top: 0; }
+  .spec-part .part-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: .9rem;
+    flex-shrink: 0;
+  }
+  .part-func .part-num { background: #ecfdf5; color: var(--clr-tag-func); }
+  .part-tech .part-num { background: #f5f3ff; color: var(--clr-tag-tech); }
+  .part-arch .part-num { background: #fdf2f8; color: var(--clr-tag-arch); }
+  .spec-part h2 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--clr-heading);
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--clr-heading);
+    margin: 2rem 0 .8rem;
+  }
+  h4 {
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--clr-heading);
+    margin: 1.4rem 0 .5rem;
+  }
+
+  p { margin-bottom: .8rem; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .card h4 {
+    margin-top: 0;
+    margin-bottom: .5rem;
+  }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.2rem;
+    font-size: .88rem;
+  }
+  th, td {
+    text-align: left;
+    padding: .55rem .75rem;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  th {
+    font-weight: 700;
+    background: var(--clr-code-bg);
+    color: var(--clr-heading);
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  tr:last-child td { border-bottom: none; }
+  td code {
+    font-size: .82rem;
+  }
+
+  /* ── Code ── */
+  code {
+    font-family: var(--font-mono);
+    font-size: .85em;
+    background: var(--clr-code-bg);
+    padding: .15em .4em;
+    border-radius: 4px;
+    color: #be185d;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 1.2rem 1.4rem;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: .82rem;
+    line-height: 1.65;
+    margin-bottom: 1.2rem;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+  }
+  .kw { color: #c084fc; }
+  .fn { color: #67e8f9; }
+  .str { color: #86efac; }
+  .cmt { color: #64748b; }
+  .num { color: #fbbf24; }
+
+  /* ── LED indicator swatches ── */
+  .led-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: .6rem;
+    margin-bottom: 1.2rem;
+  }
+  .led-item {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .55rem .8rem;
+    background: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius);
+    font-size: .85rem;
+  }
+  .led-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid rgba(0,0,0,.08);
+  }
+
+  /* ── Diagram boxes ── */
+  .diagram {
+    background: var(--clr-code-bg);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+  }
+  .diagram pre {
+    background: none;
+    color: var(--clr-text);
+    padding: 0;
+    margin: 0;
+    font-size: .78rem;
+    line-height: 1.55;
+  }
+
+  /* ── Flow list ── */
+  .flow-steps {
+    list-style: none;
+    counter-reset: flow;
+    padding: 0;
+    margin-bottom: 1.2rem;
+  }
+  .flow-steps li {
+    counter-increment: flow;
+    position: relative;
+    padding: .6rem 0 .6rem 3rem;
+    border-left: 2px solid var(--clr-border);
+    margin-left: 12px;
+  }
+  .flow-steps li::before {
+    content: counter(flow);
+    position: absolute;
+    left: -13px;
+    top: .55rem;
+    width: 24px;
+    height: 24px;
+    background: var(--clr-accent);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .72rem;
+    font-weight: 700;
+  }
+  .flow-steps li:last-child { border-left-color: transparent; }
+
+  /* ── Tag pills ── */
+  .tag {
+    display: inline-block;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    vertical-align: middle;
+  }
+  .tag-req { background: #fef2f2; color: #dc2626; }
+  .tag-opt { background: #f0fdf4; color: #16a34a; }
+  .tag-default { background: #f8fafc; color: #64748b; }
+  .tag-impl { background: #ecfdf5; color: #059669; }
+  .tag-template { background: #fefce8; color: #ca8a04; }
+
+  /* ── Callout ── */
+  .callout {
+    display: flex;
+    gap: .8rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.2rem;
+    font-size: .88rem;
+  }
+  .callout-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: .1rem; }
+  .callout-info { background: #eff6ff; border-left: 3px solid var(--clr-accent); }
+  .callout-warn { background: #fffbeb; border-left: 3px solid #f59e0b; }
+  .callout-note { background: #f0fdf4; border-left: 3px solid #22c55e; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .wrapper { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--clr-border);
+    }
+    .content { padding: 1.5rem 1.2rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- HEADER                                                             -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<header class="page-header">
+  <h1>TinyPico-S3 Modular Sensor System</h1>
+  <div class="subtitle">Functional Specification &middot; Technical Specification &middot; Architecture</div>
+  <div class="badge-row">
+    <span class="badge badge-hw">ESP32-S3 / TinyPico-S3</span>
+    <span class="badge badge-fw">CircuitPython</span>
+    <span class="badge badge-proto">MQTT 3.1.1</span>
+  </div>
+  <div class="meta">Version 1.0 &mdash; February 2026</div>
+</header>
+
+<div class="wrapper">
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- SIDEBAR / TABLE OF CONTENTS                                        -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<nav class="sidebar" aria-label="Table of contents">
+  <h3>Contents</h3>
+
+  <div class="toc-section">
+    <a href="#part-func"><span class="toc-tag toc-tag-func"></span>Part I &mdash; Functional Spec</a>
+    <ul class="toc-sub">
+      <li><a href="#func-overview">Overview</a></li>
+      <li><a href="#func-use-cases">Use Cases</a></li>
+      <li><a href="#func-operation">Operational Flow</a></li>
+      <li><a href="#func-status-led">Status LED Behaviour</a></li>
+      <li><a href="#func-sensor-types">Sensor Types</a></li>
+      <li><a href="#func-mqtt-topics">MQTT Topic Contract</a></li>
+      <li><a href="#func-config">Configuration</a></li>
+      <li><a href="#func-error">Error Handling &amp; Recovery</a></li>
+    </ul>
+  </div>
+
+  <div class="toc-section">
+    <a href="#part-tech"><span class="toc-tag toc-tag-tech"></span>Part II &mdash; Technical Spec</a>
+    <ul class="toc-sub">
+      <li><a href="#tech-platform">Platform &amp; Runtime</a></li>
+      <li><a href="#tech-files">File Inventory</a></li>
+      <li><a href="#tech-deps">Dependencies</a></li>
+      <li><a href="#tech-config-parse">Config Parser</a></li>
+      <li><a href="#tech-sensor-impl">Sensor Implementations</a></li>
+      <li><a href="#tech-wifi">WiFi Subsystem</a></li>
+      <li><a href="#tech-mqtt">MQTT Subsystem</a></li>
+      <li><a href="#tech-neopixel">NeoPixel Driver</a></li>
+      <li><a href="#tech-power">Power Management</a></li>
+      <li><a href="#tech-timings">Timings &amp; Constants</a></li>
+      <li><a href="#tech-deploy">Deployment</a></li>
+    </ul>
+  </div>
+
+  <div class="toc-section">
+    <a href="#part-arch"><span class="toc-tag toc-tag-arch"></span>Part III &mdash; Architecture</a>
+    <ul class="toc-sub">
+      <li><a href="#arch-layers">Layered View</a></li>
+      <li><a href="#arch-modules">Module Dependency Graph</a></li>
+      <li><a href="#arch-boot">Boot Sequence</a></li>
+      <li><a href="#arch-async">Async Concurrency Model</a></li>
+      <li><a href="#arch-data-flow">Data Flow</a></li>
+      <li><a href="#arch-state">State Machine</a></li>
+      <li><a href="#arch-factory">Sensor Factory Pattern</a></li>
+      <li><a href="#arch-extend">Extensibility Guide</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- MAIN CONTENT                                                       -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<main class="content">
+
+<!-- ┌─────────────────────────────────────────────────────────────────┐ -->
+<!-- │  PART I — FUNCTIONAL SPECIFICATION                              │ -->
+<!-- └─────────────────────────────────────────────────────────────────┘ -->
+<div class="spec-part part-func" id="part-func">
+  <div class="part-num">I</div>
+  <h2>Functional Specification</h2>
+</div>
+
+<!-- ── 1.1 Overview ── -->
+<h3 id="func-overview">1.1 &ensp; Overview</h3>
+<p>
+  The system is a battery-capable, WiFi-connected sensor node built on a
+  <strong>TinyPico-S3</strong> (ESP32-S3) running <strong>CircuitPython</strong>.
+  It continuously reads a configurable sensor for a fixed time window, then
+  transmits the reading and the current battery voltage to a remote
+  <strong>MQTT broker</strong>. A built-in NeoPixel LED provides real-time
+  visual feedback of the device state.
+</p>
+<p>
+  All user-facing configuration lives in a single <code>settings.toml</code>
+  file on the USB-accessible flash drive. Saving the file triggers an automatic
+  device reload&mdash;no serial console or REPL interaction is required.
+</p>
+
+<!-- ── 1.2 Use Cases ── -->
+<h3 id="func-use-cases">1.2 &ensp; Use Cases</h3>
+<div class="card">
+  <h4>UC-1 &mdash; Door/Window Open Counter</h4>
+  <p>
+    A reed switch mounted on a door frame counts open/close events over a
+    configurable period, then publishes the count to an MQTT topic for
+    consumption by a home-automation system (e.g.&nbsp;Home Assistant,
+    Node-RED).
+  </p>
+</div>
+<div class="card">
+  <h4>UC-2 &mdash; Environmental Monitoring (Template)</h4>
+  <p>
+    A temperature sensor (DHT22, DS18B20, etc.) periodically reads ambient
+    temperature and publishes it to MQTT. Provided as a stub for user
+    implementation.
+  </p>
+</div>
+<div class="card">
+  <h4>UC-3 &mdash; Motion Detection (Template)</h4>
+  <p>
+    A PIR sensor counts motion events over a window and publishes the count.
+    Provided as a stub for user implementation.
+  </p>
+</div>
+
+<!-- ── 1.3 Operational Flow ── -->
+<h3 id="func-operation">1.3 &ensp; Operational Flow</h3>
+<ol class="flow-steps">
+  <li><strong>Power on / Reset</strong> &mdash; Device boots; <code>boot.py</code> remounts the filesystem as writable so the USB drive remains accessible.</li>
+  <li><strong>Load configuration</strong> &mdash; <code>settings.toml</code> is parsed. If the file is missing or incomplete, the LED turns red and the device resets after 30&nbsp;seconds.</li>
+  <li><strong>Initialise sensor</strong> &mdash; The factory function creates the sensor instance matching <code>SENSOR_TYPE</code>. An unknown type triggers a reset.</li>
+  <li><strong>Read sensor</strong> &mdash; The sensor reads for <code>READING_DURATION</code> seconds (default&nbsp;60). LED is off during this phase.</li>
+  <li><strong>Transmit data</strong> &mdash; WiFi is enabled, the device connects, publishes sensor value and battery voltage via MQTT, then WiFi is disabled.</li>
+  <li><strong>Repeat</strong> &mdash; Return to step&nbsp;4 indefinitely.</li>
+</ol>
+
+<!-- ── 1.4 Status LED ── -->
+<h3 id="func-status-led">1.4 &ensp; Status LED Behaviour</h3>
+<p>The on-board NeoPixel indicates the current device state:</p>
+<div class="led-grid">
+  <div class="led-item"><div class="led-dot" style="background:var(--clr-yellow);"></div>Loading config</div>
+  <div class="led-item"><div class="led-dot" style="background:var(--clr-green);"></div>WiFi connected / Config OK</div>
+  <div class="led-item"><div class="led-dot" style="background:var(--clr-blue);"></div>Sending MQTT data</div>
+  <div class="led-item"><div class="led-dot" style="background:var(--clr-red);"></div>Error / missing config</div>
+  <div class="led-item"><div class="led-dot" style="background:var(--clr-pink);"></div>Reed switch trigger (USB only)</div>
+  <div class="led-item"><div class="led-dot" style="background:#1e293b; border-color:#94a3b8;"></div>Off &mdash; reading sensor</div>
+</div>
+<div class="callout callout-info">
+  <span class="callout-icon">&#9432;</span>
+  <div>The pink trigger flash only appears when USB is connected, to avoid wasting power on battery.</div>
+</div>
+
+<!-- ── 1.5 Sensor Types ── -->
+<h3 id="func-sensor-types">1.5 &ensp; Sensor Types</h3>
+<table>
+  <thead>
+    <tr><th>Type Key</th><th>Description</th><th>Return Value</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>reed_switch</code></td>
+      <td>Counts magnetic reed switch closures over the reading window. Wired between IO6 and GND; internal pull-up enabled. 50&thinsp;ms debounce.</td>
+      <td><code>int</code> (count)</td>
+      <td><span class="tag tag-impl">Implemented</span></td>
+    </tr>
+    <tr>
+      <td><code>temperature</code></td>
+      <td>Reads ambient temperature (DHT22 / DS18B20 placeholder).</td>
+      <td><code>dict</code> <code>{"value": float, "unit": "C"}</code></td>
+      <td><span class="tag tag-template">Template</span></td>
+    </tr>
+    <tr>
+      <td><code>motion</code></td>
+      <td>Counts PIR motion events (LOW&rarr;HIGH transitions) over the reading window.</td>
+      <td><code>int</code> (count)</td>
+      <td><span class="tag tag-template">Template</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ── 1.6 MQTT Topic Contract ── -->
+<h3 id="func-mqtt-topics">1.6 &ensp; MQTT Topic Contract</h3>
+<table>
+  <thead>
+    <tr><th>Topic Pattern</th><th>Payload</th><th>QoS</th><th>Retain</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>sensors/{SENSOR_NAME}/value</code></td>
+      <td>Sensor reading as a string (<code>"5"</code>, <code>"25.5"</code>, etc.)</td>
+      <td>0</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>sensors/{SENSOR_NAME}/batt</code></td>
+      <td>Battery voltage in volts, 2 decimal places (<code>"3.87"</code>)</td>
+      <td>0</td>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-note">
+  <span class="callout-icon">&#10003;</span>
+  <div><code>SENSOR_NAME</code> is set in <code>settings.toml</code>. Example: if <code>SENSOR_NAME = "door_sensor_1"</code>, the value topic is <code>sensors/door_sensor_1/value</code>.</div>
+</div>
+
+<!-- ── 1.7 Configuration ── -->
+<h3 id="func-config">1.7 &ensp; Configuration</h3>
+<p>All settings are stored in <code>settings.toml</code> in TOML key-value format. Strings must be quoted; numbers must not be.</p>
+<table>
+  <thead>
+    <tr><th>Key</th><th>Type</th><th>Default</th><th>Required</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>WIFI_SSID</code></td><td>string</td><td>&mdash;</td><td><span class="tag tag-req">Req</span></td><td>WiFi network name (2.4&thinsp;GHz only)</td></tr>
+    <tr><td><code>WIFI_PASSWORD</code></td><td>string</td><td>&mdash;</td><td><span class="tag tag-req">Req</span></td><td>WiFi password</td></tr>
+    <tr><td><code>SENSOR_NAME</code></td><td>string</td><td>&mdash;</td><td><span class="tag tag-req">Req</span></td><td>Unique identifier used in MQTT topics</td></tr>
+    <tr><td><code>SENSOR_TYPE</code></td><td>string</td><td><code>reed_switch</code></td><td><span class="tag tag-opt">Opt</span></td><td>Sensor driver to load (see sensor types table)</td></tr>
+    <tr><td><code>MQTT_SERVER</code></td><td>string</td><td>&mdash;</td><td><span class="tag tag-req">Req</span></td><td>Broker IP address or hostname</td></tr>
+    <tr><td><code>MQTT_PORT</code></td><td>int</td><td><code>1883</code></td><td><span class="tag tag-opt">Opt</span></td><td>Broker TCP port</td></tr>
+    <tr><td><code>MQTT_USERNAME</code></td><td>string</td><td>&mdash;</td><td><span class="tag tag-req">Req</span></td><td>Broker authentication username</td></tr>
+    <tr><td><code>MQTT_PASSWORD</code></td><td>string</td><td>&mdash;</td><td><span class="tag tag-req">Req</span></td><td>Broker authentication password</td></tr>
+    <tr><td><code>READING_DURATION</code></td><td>int</td><td><code>60</code></td><td><span class="tag tag-opt">Opt</span></td><td>Sensor read window in seconds</td></tr>
+    <tr><td><code>VERBOSE</code></td><td>bool</td><td><code>true</code></td><td><span class="tag tag-opt">Opt</span></td><td>Enable verbose serial logging</td></tr>
+  </tbody>
+</table>
+
+<!-- ── 1.8 Error Handling ── -->
+<h3 id="func-error">1.8 &ensp; Error Handling &amp; Recovery</h3>
+<table>
+  <thead>
+    <tr><th>Condition</th><th>Behaviour</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>settings.toml</code> missing</td><td>Red LED; prints template to serial; resets after 30&thinsp;s</td></tr>
+    <tr><td>Required config key missing</td><td>Red LED; lists missing keys on serial; resets after 30&thinsp;s</td></tr>
+    <tr><td>Unknown <code>SENSOR_TYPE</code></td><td>Red LED; <code>ValueError</code> logged; resets after 30&thinsp;s</td></tr>
+    <tr><td>WiFi connection failure</td><td>Skips this send cycle; WiFi disabled; retries next cycle</td></tr>
+    <tr><td>MQTT publish failure (OSError, ValueError, etc.)</td><td>Disconnects MQTT client; skips cycle; retries next cycle</td></tr>
+    <tr><td>Battery voltage read failure</td><td>Falls back to <code>0.0</code>; continues normally</td></tr>
+    <tr><td>Unhandled fatal exception</td><td>Red LED; stack trace to serial; resets after 10&thinsp;s</td></tr>
+  </tbody>
+</table>
+
+
+<!-- ┌─────────────────────────────────────────────────────────────────┐ -->
+<!-- │  PART II — TECHNICAL SPECIFICATION                              │ -->
+<!-- └─────────────────────────────────────────────────────────────────┘ -->
+<div class="spec-part part-tech" id="part-tech">
+  <div class="part-num">II</div>
+  <h2>Technical Specification</h2>
+</div>
+
+<!-- ── 2.1 Platform ── -->
+<h3 id="tech-platform">2.1 &ensp; Platform &amp; Runtime</h3>
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Value</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>MCU</td><td>ESP32-S3 (Xtensa LX7 dual-core, 240&thinsp;MHz)</td></tr>
+    <tr><td>Board</td><td>TinyPico-S3 by Unexpected Maker</td></tr>
+    <tr><td>Runtime</td><td>CircuitPython (subset of Python 3)</td></tr>
+    <tr><td>WiFi</td><td>802.11 b/g/n, 2.4&thinsp;GHz only</td></tr>
+    <tr><td>Flash filesystem</td><td>Exposed as USB mass storage (<code>CIRCUITPY</code> drive)</td></tr>
+    <tr><td>Serial console</td><td>115200 baud over USB-CDC</td></tr>
+  </tbody>
+</table>
+
+<!-- ── 2.2 File Inventory ── -->
+<h3 id="tech-files">2.2 &ensp; File Inventory</h3>
+<table>
+  <thead>
+    <tr><th>File</th><th>Lines</th><th>Role</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>boot.py</code></td><td>2</td><td>Runs at cold boot; remounts root filesystem writable (<code>storage.remount("/", False)</code>)</td></tr>
+    <tr><td><code>code.py</code></td><td>208</td><td>Application entry point; async main loop, NeoPixel management, orchestration</td></tr>
+    <tr><td><code>config.py</code></td><td>73</td><td>Configuration loader &mdash; parses <code>settings.toml</code>, validates completeness</td></tr>
+    <tr><td><code>sensor.py</code></td><td>215</td><td>Sensor class hierarchy and factory function</td></tr>
+    <tr><td><code>mqtt_sender.py</code></td><td>125</td><td>WiFi connect/disconnect, MQTT client creation and publish</td></tr>
+    <tr><td><code>settings.toml</code></td><td>31</td><td>User-editable configuration (TOML key-value pairs)</td></tr>
+  </tbody>
+</table>
+
+<!-- ── 2.3 Dependencies ── -->
+<h3 id="tech-deps">2.3 &ensp; Dependencies</h3>
+<h4>CircuitPython Built-in Modules</h4>
+<p><code>wifi</code>, <code>socketpool</code>, <code>board</code>, <code>neopixel</code>, <code>digitalio</code>, <code>analogio</code>, <code>microcontroller</code>, <code>supervisor</code>, <code>storage</code>, <code>time</code>, <code>asyncio</code>, <code>traceback</code></p>
+
+<h4>Bundled Libraries (<code>/lib/</code>)</h4>
+<table>
+  <thead>
+    <tr><th>Library</th><th>Format</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>tinys3.py</code></td><td>.py</td><td>NeoPixel power control, battery voltage ADC, VBUS (USB) detection</td></tr>
+    <tr><td><code>adafruit_ticks.py</code></td><td>.py</td><td>Monotonic tick/deadline helpers</td></tr>
+    <tr><td><code>adafruit_connection_manager.py</code></td><td>.py</td><td>Socket pool &amp; connection lifecycle management</td></tr>
+    <tr><td><code>adafruit_minimqtt/</code></td><td>.mpy</td><td>MQTT 3.1.1 client (connect, publish, subscribe, disconnect)</td></tr>
+    <tr><td><code>adafruit_httpserver/</code></td><td>.mpy</td><td>HTTP server (bundled but not used by current application)</td></tr>
+    <tr><td><code>asyncio/</code></td><td>.mpy</td><td>Cooperative async/await implementation for CircuitPython</td></tr>
+  </tbody>
+</table>
+<div class="callout callout-warn">
+  <span class="callout-icon">&#9888;</span>
+  <div><code>.mpy</code> files are pre-compiled bytecode. They cannot be edited or inspected as text. Replace them from the <a href="https://circuitpython.org/libraries">Adafruit CircuitPython Bundle</a>.</div>
+</div>
+
+<!-- ── 2.4 Config Parser ── -->
+<h3 id="tech-config-parse">2.4 &ensp; Config Parser (<code>config.py</code>)</h3>
+<p>The <code>Config</code> class reads <code>/settings.toml</code> from the device filesystem. Parsing is line-based:</p>
+<ul style="margin-bottom:1rem;">
+  <li>Lines starting with <code>#</code> are ignored.</li>
+  <li>Each line is split on the first <code>=</code>.</li>
+  <li>Values are stripped of surrounding whitespace, double quotes, and single quotes.</li>
+  <li>Integer fields (<code>MQTT_PORT</code>, <code>READING_DURATION</code>) are cast with <code>int()</code>.</li>
+  <li>Boolean field (<code>VERBOSE</code>) accepts <code>true</code>, <code>1</code>, <code>yes</code> (case-insensitive).</li>
+</ul>
+<h4>Config.is_configured()</h4>
+<p>Returns <code>True</code> only when all required fields are non-<code>None</code> and truthy:</p>
+<pre><code><span class="kw">return</span> <span class="fn">all</span>([
+    self.wifi_ssid,
+    self.wifi_password,
+    self.mqtt_server,
+    self.mqtt_port,
+    self.mqtt_username,
+    self.mqtt_password,
+    self.sensor_name
+])</code></pre>
+
+<!-- ── 2.5 Sensor Implementations ── -->
+<h3 id="tech-sensor-impl">2.5 &ensp; Sensor Implementations (<code>sensor.py</code>)</h3>
+
+<h4>Sensor Interface Contract</h4>
+<p>Every sensor class must implement:</p>
+<table>
+  <thead>
+    <tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>__init__</code></td><td><code>(self, ...)</code></td><td>Hardware pin setup and internal state initialisation</td></tr>
+    <tr><td><code>read_for_duration</code></td><td><code>async (self, duration=60) -&gt; any</code></td><td>Read sensor for <code>duration</code> seconds; return the result</td></tr>
+    <tr><td><code>get_sensor_type</code></td><td><code>(self) -&gt; str</code></td><td>Return the type key string</td></tr>
+  </tbody>
+</table>
+<p>Optional: <code>set_pixel_callback(callback)</code> &mdash; if present, <code>code.py</code> injects the NeoPixel control function.</p>
+
+<h4>ReedSwitchSensor Detail</h4>
+<table>
+  <thead>
+    <tr><th>Parameter</th><th>Value</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Default pin</td><td><code>board.IO6</code></td></tr>
+    <tr><td>Pin mode</td><td>Input with internal pull-up (<code>digitalio.Pull.UP</code>)</td></tr>
+    <tr><td>Trigger edge</td><td>Falling (pin goes LOW = switch closure to GND)</td></tr>
+    <tr><td>Debounce delay</td><td>50&thinsp;ms</td></tr>
+    <tr><td>Polling interval</td><td>10&thinsp;ms (<code>asyncio.sleep(0.01)</code>)</td></tr>
+    <tr><td>Progress report interval</td><td>Every 10&thinsp;s to serial console</td></tr>
+    <tr><td>Visual feedback</td><td>Pink flash (255,&thinsp;0,&thinsp;128) on trigger, only when USB connected</td></tr>
+  </tbody>
+</table>
+
+<!-- ── 2.6 WiFi Subsystem ── -->
+<h3 id="tech-wifi">2.6 &ensp; WiFi Subsystem (<code>mqtt_sender.py</code>)</h3>
+<h4><code>connect_wifi(ssid, password, timeout=10)</code></h4>
+<ul style="margin-bottom:1rem;">
+  <li>Enables <code>wifi.radio</code>, sleeps 500&thinsp;ms for radio warm-up.</li>
+  <li>Calls <code>wifi.radio.connect()</code> with a 10-second timeout.</li>
+  <li>Logs IP address and RSSI on success.</li>
+  <li>Returns <code>bool</code> success.</li>
+</ul>
+
+<h4><code>disconnect_wifi()</code></h4>
+<ul style="margin-bottom:1rem;">
+  <li>Sets <code>wifi.radio.enabled = False</code> to power down the radio.</li>
+  <li>Called after every MQTT send cycle and on WiFi failure.</li>
+</ul>
+
+<!-- ── 2.7 MQTT Subsystem ── -->
+<h3 id="tech-mqtt">2.7 &ensp; MQTT Subsystem (<code>mqtt_sender.py</code>)</h3>
+<h4><code>send_mqtt_data(config, count, battery_voltage)</code></h4>
+<table>
+  <thead>
+    <tr><th>Parameter</th><th>Value</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Client library</td><td><code>adafruit_minimqtt</code></td></tr>
+    <tr><td>Protocol</td><td>MQTT 3.1.1, plain TCP (no TLS)</td></tr>
+    <tr><td>Connect retries</td><td>2</td></tr>
+    <tr><td>Receive timeout</td><td>5&thinsp;s</td></tr>
+    <tr><td>QoS</td><td>0 (at most once)</td></tr>
+    <tr><td>Retain flag</td><td><code>False</code></td></tr>
+    <tr><td>Post-publish delay</td><td>200&thinsp;ms (confirmation wait)</td></tr>
+  </tbody>
+</table>
+<p>Publishes two messages per cycle: sensor value and battery voltage (see topic table in &sect;1.6). The client is created, connected, used, and disconnected within a single function call&mdash;no persistent connection is maintained.</p>
+
+<h4>Error Categories</h4>
+<table>
+  <thead><tr><th>Exception</th><th>Meaning</th><th>Logged Guidance</th></tr></thead>
+  <tbody>
+    <tr><td><code>OSError</code></td><td>Network unreachable / broker down</td><td>Check server IP, port, and broker status</td></tr>
+    <tr><td><code>ValueError</code></td><td>Authentication or config mismatch</td><td>Check MQTT username/password</td></tr>
+    <tr><td><code>Exception</code> (catch-all)</td><td>Unknown failure</td><td>Logs exception type for debugging</td></tr>
+  </tbody>
+</table>
+
+<!-- ── 2.8 NeoPixel Driver ── -->
+<h3 id="tech-neopixel">2.8 &ensp; NeoPixel Driver (<code>code.py</code>)</h3>
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Value</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Pin</td><td><code>board.NEOPIXEL</code> (built-in)</td></tr>
+    <tr><td>Count</td><td>1</td></tr>
+    <tr><td>Pixel order</td><td><strong>GRB</strong> (not RGB &mdash; TinyPico-S3 specific)</td></tr>
+    <tr><td>Brightness</td><td>0.3 (30%)</td></tr>
+    <tr><td>Auto-write</td><td>Enabled &mdash; writes immediately on assignment</td></tr>
+    <tr><td>Power control</td><td><code>tinys3.set_pixel_power(True)</code> at startup</td></tr>
+  </tbody>
+</table>
+<p>Colour tuples are defined in RGB order in code; the <code>pixel_order=neopixel.GRB</code> setting handles re-mapping to the hardware's expected byte order.</p>
+
+<!-- ── 2.9 Power Management ── -->
+<h3 id="tech-power">2.9 &ensp; Power Management</h3>
+<ul style="margin-bottom:1rem;">
+  <li><strong>WiFi radio</strong> is disabled between send cycles to reduce current draw.</li>
+  <li><strong>Serial logging</strong> is suppressed when USB is disconnected (<code>supervisor.runtime.usb_connected</code> check). The <code>debug_print()</code> wrapper in <code>code.py</code> gates output.</li>
+  <li><strong>NeoPixel trigger flash</strong> is suppressed on battery (USB-disconnected) to save power.</li>
+  <li><strong>Battery voltage</strong> is read via <code>tinys3.get_battery_voltage()</code> (ADC on the battery sense pin) once per send cycle.</li>
+</ul>
+
+<!-- ── 2.10 Timings ── -->
+<h3 id="tech-timings">2.10 &ensp; Timings &amp; Constants</h3>
+<table>
+  <thead>
+    <tr><th>Constant</th><th>Value</th><th>Location</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Default reading duration</td><td>60&thinsp;s</td><td><code>config.py</code> default / <code>settings.toml</code></td></tr>
+    <tr><td>WiFi connect timeout</td><td>10&thinsp;s</td><td><code>mqtt_sender.py:10</code></td></tr>
+    <tr><td>WiFi radio warm-up delay</td><td>500&thinsp;ms</td><td><code>mqtt_sender.py:16</code></td></tr>
+    <tr><td>MQTT connect retries</td><td>2</td><td><code>mqtt_sender.py:52</code></td></tr>
+    <tr><td>MQTT receive timeout</td><td>5&thinsp;s</td><td><code>mqtt_sender.py:53</code></td></tr>
+    <tr><td>Post-publish confirmation wait</td><td>200&thinsp;ms</td><td><code>mqtt_sender.py:81</code></td></tr>
+    <tr><td>Reed switch debounce</td><td>50&thinsp;ms</td><td><code>sensor.py:20</code></td></tr>
+    <tr><td>Reed switch poll interval</td><td>10&thinsp;ms</td><td><code>sensor.py:83</code></td></tr>
+    <tr><td>Reed switch progress report</td><td>Every 10&thinsp;s</td><td><code>sensor.py:61</code></td></tr>
+    <tr><td>Config load failure reset delay</td><td>30&thinsp;s</td><td><code>code.py:150-168</code></td></tr>
+    <tr><td>Fatal error reset delay</td><td>10&thinsp;s</td><td><code>code.py:206</code></td></tr>
+    <tr><td>WiFi connected LED hold</td><td>1&thinsp;s</td><td><code>code.py:60</code></td></tr>
+    <tr><td>Config OK green flash</td><td>500&thinsp;ms</td><td><code>code.py:192</code></td></tr>
+    <tr><td>Pink trigger flash duration</td><td>100&thinsp;ms</td><td><code>sensor.py:80</code></td></tr>
+    <tr><td>Inter-cycle delay</td><td>100&thinsp;ms</td><td><code>code.py:120</code></td></tr>
+    <tr><td>NeoPixel brightness</td><td>30%</td><td><code>code.py:29</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ── 2.11 Deployment ── -->
+<h3 id="tech-deploy">2.11 &ensp; Deployment</h3>
+<ol style="margin-bottom:1rem;">
+  <li>Flash CircuitPython firmware to TinyPico-S3 (UF2 bootloader).</li>
+  <li>Connect USB &mdash; <code>CIRCUITPY</code> drive appears.</li>
+  <li>Copy bundled libraries to <code>/lib/</code>.</li>
+  <li>Copy <code>code.py</code>, <code>config.py</code>, <code>sensor.py</code>, <code>mqtt_sender.py</code> to root.</li>
+  <li>Create / edit <code>settings.toml</code> with site-specific values.</li>
+  <li>Save &mdash; device auto-reloads and begins operating.</li>
+</ol>
+<p>There is no build step, package manager, or compilation. All project source files are interpreted Python executed directly by the CircuitPython runtime.</p>
+
+
+<!-- ┌─────────────────────────────────────────────────────────────────┐ -->
+<!-- │  PART III — ARCHITECTURE                                        │ -->
+<!-- └─────────────────────────────────────────────────────────────────┘ -->
+<div class="spec-part part-arch" id="part-arch">
+  <div class="part-num">III</div>
+  <h2>Architecture</h2>
+</div>
+
+<!-- ── 3.1 Layered View ── -->
+<h3 id="arch-layers">3.1 &ensp; Layered View</h3>
+<div class="diagram">
+<pre>
+ ┌──────────────────────────────────────────────────────────────────────────┐
+ │                        APPLICATION LAYER                                │
+ │                                                                         │
+ │   code.py   ─────────  Orchestration, async event loop, LED control     │
+ │                                                                         │
+ ├──────────────────────────────────────────────────────────────────────────┤
+ │                        SERVICE LAYER                                    │
+ │                                                                         │
+ │   config.py      ─────  Configuration loading &amp; validation              │
+ │   sensor.py      ─────  Sensor abstraction &amp; factory                    │
+ │   mqtt_sender.py ─────  WiFi connectivity &amp; MQTT publishing             │
+ │                                                                         │
+ ├──────────────────────────────────────────────────────────────────────────┤
+ │                        LIBRARY LAYER                                    │
+ │                                                                         │
+ │   tinys3           adafruit_minimqtt           asyncio                  │
+ │   adafruit_ticks   adafruit_connection_manager                          │
+ │                                                                         │
+ ├──────────────────────────────────────────────────────────────────────────┤
+ │                        HARDWARE ABSTRACTION (CircuitPython built-ins)    │
+ │                                                                         │
+ │   wifi   socketpool   board   neopixel   digitalio   analogio           │
+ │   microcontroller     supervisor          storage                       │
+ │                                                                         │
+ ├──────────────────────────────────────────────────────────────────────────┤
+ │                        HARDWARE                                         │
+ │                                                                         │
+ │   ESP32-S3 SoC  ·  WiFi Radio  ·  GPIO (IO6)  ·  ADC (Batt)  ·  LED   │
+ │                                                                         │
+ └──────────────────────────────────────────────────────────────────────────┘
+</pre>
+</div>
+
+<!-- ── 3.2 Module Dependency Graph ── -->
+<h3 id="arch-modules">3.2 &ensp; Module Dependency Graph</h3>
+<div class="diagram">
+<pre>
+                        settings.toml
+                             │
+                             ▼
+                        ┌──────────┐
+                        │ config.py│
+                        │  Config  │
+                        └────┬─────┘
+                             │
+          ┌──────────────────┼──────────────────┐
+          │                  │                  │
+          ▼                  ▼                  ▼
+   ┌─────────────┐   ┌─────────────┐   ┌──────────────┐
+   │  sensor.py  │   │  code.py    │   │mqtt_sender.py│
+   │             │   │  (main)     │   │              │
+   │ ReedSwitch  │◄──┤             ├──►│ connect_wifi │
+   │ Temperature │   │ main_loop   │   │ send_mqtt    │
+   │ Motion      │   │ send_async  │   │ disconnect   │
+   │ get_sensor()│   │             │   │              │
+   └──────┬──────┘   └──────┬──────┘   └──────┬───────┘
+          │                  │                  │
+          ▼                  ▼                  ▼
+   ┌─────────────────────────────────────────────────┐
+   │  CircuitPython built-ins + /lib/ libraries      │
+   │  board, digitalio, neopixel, wifi, socketpool,  │
+   │  asyncio, tinys3, adafruit_minimqtt, ...        │
+   └─────────────────────────────────────────────────┘
+</pre>
+</div>
+
+<!-- ── 3.3 Boot Sequence ── -->
+<h3 id="arch-boot">3.3 &ensp; Boot Sequence</h3>
+<div class="diagram">
+<pre>
+  POWER ON / RESET
+       │
+       ▼
+  ┌──────────┐   storage.remount("/", False)
+  │ boot.py  │──────────────────────────────►  Filesystem now writable
+  └────┬─────┘                                 (USB drive stays accessible)
+       │
+       ▼
+  ┌──────────┐   asyncio.run(main())
+  │ code.py  │──────────────────────────────►  Async event loop starts
+  └────┬─────┘
+       │
+       ▼
+  LED = YELLOW ─── Config() ─── config.load()
+       │
+       ├── FAIL? ──► LED = RED ──► sleep(30s) ──► microcontroller.reset()
+       │
+       ▼
+  config.is_configured()
+       │
+       ├── FAIL? ──► LED = RED ──► log missing keys ──► sleep(30s) ──► reset()
+       │
+       ▼
+  get_sensor(config.sensor_type)
+       │
+       ├── FAIL? ──► LED = RED ──► sleep(30s) ──► reset()
+       │
+       ▼
+  LED = GREEN (500ms flash)
+       │
+       ▼
+  main_loop(config, sensor)  ──►  Infinite cycle begins
+</pre>
+</div>
+
+<!-- ── 3.4 Async Model ── -->
+<h3 id="arch-async">3.4 &ensp; Async Concurrency Model</h3>
+<p>
+  The system uses CircuitPython's cooperative <code>asyncio</code> to overlap
+  sensor reading with network transmission. The main loop <code>await</code>s
+  the sensor read, then fires off the send as a background task:
+</p>
+<div class="diagram">
+<pre>
+  Time ──────────────────────────────────────────────────────────────────►
+
+  SENSOR   ┌── read_for_duration(60s) ──┐  ┌── read_for_duration(60s) ──┐
+  TASK     │  polling IO6 every 10ms    │  │  polling IO6 every 10ms    │
+           └────────────────────────────┘  └────────────────────────────┘
+
+  NETWORK                                ┌── send_data_async ──┐
+  TASK                                   │ WiFi on             │
+  (fire &amp;                                │ MQTT publish x2     │
+   forget)                               │ WiFi off             │
+                                         └─────────────────────┘
+                                         ▲
+                                         │
+                           asyncio.create_task() fires here
+                           (at boundary between sensor cycles)
+</pre>
+</div>
+<div class="callout callout-info">
+  <span class="callout-icon">&#9432;</span>
+  <div>
+    <code>asyncio.create_task(send_data_async(...))</code> is "fire and forget".
+    The send runs concurrently with the next sensor read cycle. If the send
+    takes longer than the read, it continues in the background. If it fails,
+    the error is caught within the task and does not crash the main loop.
+  </div>
+</div>
+
+<h4>Key async yield points</h4>
+<table>
+  <thead>
+    <tr><th>Location</th><th>Yield</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>sensor.py:83</code></td><td><code>await asyncio.sleep(0.01)</code></td><td>10&thinsp;ms poll loop &mdash; yields to allow send task to run</td></tr>
+    <tr><td><code>sensor.py:80</code></td><td><code>await asyncio.sleep(0.1)</code></td><td>Pink flash duration</td></tr>
+    <tr><td><code>code.py:60</code></td><td><code>await asyncio.sleep(1.0)</code></td><td>Hold green LED after WiFi connect</td></tr>
+    <tr><td><code>code.py:120</code></td><td><code>await asyncio.sleep(0.1)</code></td><td>Inter-cycle gap</td></tr>
+  </tbody>
+</table>
+
+<!-- ── 3.5 Data Flow ── -->
+<h3 id="arch-data-flow">3.5 &ensp; Data Flow</h3>
+<div class="diagram">
+<pre>
+  ┌─────────────┐        ┌─────────────┐         ┌──────────────────┐
+  │  PHYSICAL   │        │   SENSOR    │         │   APPLICATION    │
+  │  HARDWARE   │        │   LAYER     │         │   LAYER          │
+  │             │        │             │         │                  │
+  │  Reed switch├───────►│ ReedSwitch  ├────────►│  code.py         │
+  │  (IO6/GND)  │ digital│ Sensor      │ int     │  main_loop()     │
+  │             │ input  │ .read_for   │ count   │                  │
+  └─────────────┘        │ _duration() │         └────────┬─────────┘
+                         └─────────────┘                  │
+                                                          │ sensor_data, battery_voltage
+  ┌─────────────┐        ┌─────────────┐                  │
+  │  MQTT       │        │  NETWORK    │         ┌────────▼─────────┐
+  │  BROKER     │◄───────┤  LAYER      │◄────────┤  send_data_async │
+  │             │ MQTT   │             │         │                  │
+  │ sensors/    │ publish│ WiFi connect│         │  connect_wifi()  │
+  │   name/     │        │ MQTT client │         │  send_mqtt_data()│
+  │   value     │        │ WiFi off    │         │  disconnect()    │
+  │   batt      │        │             │         │                  │
+  └─────────────┘        └─────────────┘         └──────────────────┘
+</pre>
+</div>
+
+<h4>Data Transformations</h4>
+<table>
+  <thead>
+    <tr><th>Stage</th><th>Data Type</th><th>Example</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Sensor hardware</td><td>Digital pin state (HIGH/LOW)</td><td><code>True</code> / <code>False</code></td></tr>
+    <tr><td>Sensor class output</td><td>Python <code>int</code> (reed/motion) or <code>dict</code> (temperature)</td><td><code>5</code></td></tr>
+    <tr><td>MQTT payload (value)</td><td><code>str(sensor_data)</code></td><td><code>"5"</code></td></tr>
+    <tr><td>MQTT payload (battery)</td><td><code>f"{voltage:.2f}"</code></td><td><code>"3.87"</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ── 3.6 State Machine ── -->
+<h3 id="arch-state">3.6 &ensp; State Machine</h3>
+<div class="diagram">
+<pre>
+                    ┌───────────┐
+                    │   BOOT    │
+                    │ (boot.py) │
+                    └─────┬─────┘
+                          │
+                          ▼
+               ┌─────────────────────┐
+               │   LOADING CONFIG    │──── fail ────►┌───────────┐
+               │   LED = YELLOW      │               │   ERROR   │
+               └──────────┬──────────┘          ┌───►│ LED = RED │
+                          │ success             │    │           │
+                          ▼                     │    │ sleep 30s │
+               ┌─────────────────────┐          │    │ then BOOT │
+               │  INIT SENSOR        │──── fail ┘    └───────────┘
+               │  LED = GREEN flash  │
+               └──────────┬──────────┘
+                          │
+                          ▼
+               ┌─────────────────────┐
+        ┌─────►│  READING SENSOR     │
+        │      │  LED = OFF          │
+        │      │  (async polling)    │
+        │      └──────────┬──────────┘
+        │                 │ duration elapsed
+        │                 ▼
+        │      ┌─────────────────────┐
+        │      │  CONNECTING WIFI    │──── fail ────► WiFi off, skip
+        │      │  LED = (no change)  │                      │
+        │      └──────────┬──────────┘                      │
+        │                 │ connected                        │
+        │                 ▼                                  │
+        │      ┌─────────────────────┐                      │
+        │      │  SENDING MQTT       │──── fail ────► disconnect
+        │      │  LED = GREEN → BLUE │                      │
+        │      └──────────┬──────────┘                      │
+        │                 │ published                        │
+        │                 ▼                                  │
+        │      ┌─────────────────────┐                      │
+        │      │  DISCONNECT WIFI    │◄─────────────────────┘
+        │      │  LED = OFF          │
+        │      └──────────┬──────────┘
+        │                 │
+        └─────────────────┘
+</pre>
+</div>
+
+<!-- ── 3.7 Sensor Factory ── -->
+<h3 id="arch-factory">3.7 &ensp; Sensor Factory Pattern</h3>
+<p>
+  <code>sensor.py</code> uses a dictionary-based factory function to decouple
+  sensor selection from instantiation. The caller (<code>code.py</code>) only
+  needs the string key from configuration:
+</p>
+<pre><code><span class="kw">def</span> <span class="fn">get_sensor</span>(sensor_type):
+    sensors = {
+        <span class="str">"reed_switch"</span>: ReedSwitchSensor,
+        <span class="str">"temperature"</span>: TemperatureSensor,
+        <span class="str">"motion"</span>:      MotionSensor,
+    }
+    sensor_class = sensors.get(sensor_type.lower())
+    <span class="kw">if</span> sensor_class:
+        <span class="kw">return</span> sensor_class()
+    <span class="kw">else</span>:
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">f"Unknown sensor type: </span>{sensor_type}<span class="str">"</span>)</code></pre>
+
+<h4>Class Hierarchy</h4>
+<div class="diagram">
+<pre>
+  Sensor Interface (implicit duck-typing)
+  ├── async read_for_duration(duration) → any
+  ├── get_sensor_type() → str
+  └── [optional] set_pixel_callback(fn)
+
+  Implementations:
+  ├── ReedSwitchSensor   ← fully implemented, production-ready
+  ├── TemperatureSensor   ← template / placeholder
+  └── MotionSensor        ← template / placeholder
+</pre>
+</div>
+<div class="callout callout-info">
+  <span class="callout-icon">&#9432;</span>
+  <div>CircuitPython does not support abstract base classes. The sensor interface is enforced by duck-typing convention, not by inheritance.</div>
+</div>
+
+<!-- ── 3.8 Extensibility ── -->
+<h3 id="arch-extend">3.8 &ensp; Extensibility Guide</h3>
+<p>To add a new sensor type to the system:</p>
+
+<div class="card">
+  <h4>Step 1 &mdash; Implement the sensor class in <code>sensor.py</code></h4>
+<pre><code><span class="kw">class</span> <span class="fn">HumiditySensor</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, pin=board.IO6):
+        <span class="cmt"># Initialize hardware</span>
+        ...
+
+    <span class="kw">async def</span> <span class="fn">read_for_duration</span>(self, duration=<span class="num">60</span>):
+        <span class="cmt"># Read for duration seconds</span>
+        <span class="cmt"># Return value (int, float, dict, etc.)</span>
+        ...
+
+    <span class="kw">def</span> <span class="fn">get_sensor_type</span>(self):
+        <span class="kw">return</span> <span class="str">"humidity"</span></code></pre>
+</div>
+
+<div class="card">
+  <h4>Step 2 &mdash; Register in the factory dictionary</h4>
+<pre><code>sensors = {
+    <span class="str">"reed_switch"</span>: ReedSwitchSensor,
+    <span class="str">"temperature"</span>: TemperatureSensor,
+    <span class="str">"motion"</span>:      MotionSensor,
+    <span class="str">"humidity"</span>:    HumiditySensor,   <span class="cmt"># ← add this</span>
+}</code></pre>
+</div>
+
+<div class="card">
+  <h4>Step 3 &mdash; Update <code>settings.toml</code></h4>
+<pre><code>SENSOR_TYPE = <span class="str">"humidity"</span></code></pre>
+  <p>Save the file. The device auto-reloads and begins using the new sensor.</p>
+</div>
+
+<div class="callout callout-note">
+  <span class="callout-icon">&#10003;</span>
+  <div>
+    The return value of <code>read_for_duration()</code> is converted to a string
+    via <code>str()</code> before MQTT publish. Any type that produces a
+    meaningful <code>str()</code> representation will work. For structured data
+    (e.g. <code>{"value": 65.2, "unit": "%"}</code>), the subscriber must
+    parse the string representation.
+  </div>
+</div>
+
+</main>
+</div>
+
+</body>
+</html>

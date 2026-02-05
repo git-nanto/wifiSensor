@@ -1,0 +1,12 @@
+# Credentials
+settings.toml
+
+# Compiled CircuitPython bytecode
+*.mpy
+
+# CircuitPython bundled libraries
+lib/
+
+# OS junk
+.DS_Store
+Thumbs.db
