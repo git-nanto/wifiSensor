@@ -15,6 +15,7 @@ class Config:
         self.sensor_type = "reed_switch"  # Default sensor type
         self.reading_duration = 60  # Default 60 seconds
         self.verbose = True  # Default verbose logging (set False to save battery)
+        self.flash_on_batt = False  # Default no LED flash on battery
         
     def load(self):
         """Load configuration from settings.toml"""
@@ -26,7 +27,12 @@ class Config:
                     if '=' in line and not line.startswith('#'):
                         key, value = line.split('=', 1)
                         key = key.strip()
-                        value = value.strip().strip('"').strip("'")
+                        value = value.strip()
+                        # Strip inline comments from unquoted values
+                        if not (value.startswith('"') or value.startswith("'")):
+                            if '#' in value:
+                                value = value[:value.index('#')].strip()
+                        value = value.strip('"').strip("'")
                         
                         if key == 'WIFI_SSID':
                             self.wifi_ssid = value
@@ -48,6 +54,8 @@ class Config:
                             self.reading_duration = int(value)
                         elif key == 'VERBOSE':
                             self.verbose = value.lower() in ('true', '1', 'yes')
+                        elif key == 'FLASH_ON_BATT':
+                            self.flash_on_batt = value.lower() in ('true', '1', 'yes')
             
             print("✓ Config loaded from settings.toml")
             return True
