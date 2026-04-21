@@ -16,6 +16,7 @@ class Config:
         self.reading_duration = 60  # Default 60 seconds
         self.verbose = True  # Default verbose logging (set False to save battery)
         self.flash_on_batt = False  # Default no LED flash on battery
+        self.mqtt_tls = False  # Default no TLS (use True for port 8883)
         
     def load(self):
         """Load configuration from settings.toml"""
@@ -56,6 +57,8 @@ class Config:
                             self.verbose = value.lower() in ('true', '1', 'yes')
                         elif key == 'FLASH_ON_BATT':
                             self.flash_on_batt = value.lower() in ('true', '1', 'yes')
+                        elif key == 'MQTT_TLS':
+                            self.mqtt_tls = value.lower() in ('true', '1', 'yes')
             
             print("✓ Config loaded from settings.toml")
             return True

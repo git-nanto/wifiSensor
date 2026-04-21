@@ -16,9 +16,9 @@ Copy project files (`code.py`, `config.py`, `sensor.py`, `mqtt_sender.py`, `sett
 
 **Key modules:**
 - `code.py` — Entry point. Runs async event loop, manages NeoPixel status colors (yellow=loading, green=WiFi OK, blue=MQTT sending, red=error, off=reading), handles fatal errors with `microcontroller.reset()`.
-- `config.py` — `Config` class that parses `settings.toml` (key=value format). Defaults: MQTT port 1883, sensor type `reed_switch`, reading duration 60s.
+- `config.py` — `Config` class that parses `settings.toml` (key=value format). Defaults: MQTT port 1883, sensor type `reed_switch`, reading duration 60s, TLS disabled.
 - `sensor.py` — Sensor classes with factory pattern via `get_sensor(sensor_type)`. All sensors implement `async read_for_duration(duration)` and `get_sensor_type()`. ReedSwitchSensor and HallEffectSensor are fully implemented; TemperatureSensor and MotionSensor are templates.
-- `mqtt_sender.py` — Three functions: `connect_wifi()`, `send_mqtt_data()`, `disconnect_wifi()`. Publishes to topics `sensors/<SENSOR_NAME>/value` and `sensors/<SENSOR_NAME>/batt`. WiFi is disabled between send cycles to save power.
+- `mqtt_sender.py` — Three functions: `connect_wifi()`, `send_mqtt_data()`, `disconnect_wifi()`. Publishes to topics `sensors/<SENSOR_NAME>/value` and `sensors/<SENSOR_NAME>/batt`. WiFi is disabled between send cycles to save power. When `config.mqtt_tls` is `True`, creates an SSL context via `ssl.create_default_context()` and passes it to the MQTT client (`is_ssl=True`); broker certificate must be CA-signed.
 
 **Async pattern:** `code.py` uses `asyncio.create_task()` to send MQTT data concurrently while the next sensor reading cycle begins.
 
@@ -39,7 +39,7 @@ Copy project files (`code.py`, `config.py`, `sensor.py`, `mqtt_sender.py`, `sett
 
 ## Configuration (settings.toml)
 
-Required fields: `WIFI_SSID`, `WIFI_PASSWORD`, `SENSOR_NAME`, `SENSOR_TYPE`, `MQTT_SERVER`, `MQTT_PORT`, `MQTT_USERNAME`, `MQTT_PASSWORD`. Optional: `READING_DURATION` (int, seconds), `VERBOSE` (true/false), `FLASH_ON_BATT` (true/false — flash NeoPixel on sensor trigger even when on battery; default false). Config is read from `/settings.toml` on the device filesystem.
+Required fields: `WIFI_SSID`, `WIFI_PASSWORD`, `SENSOR_NAME`, `SENSOR_TYPE`, `MQTT_SERVER`, `MQTT_PORT`, `MQTT_USERNAME`, `MQTT_PASSWORD`. Optional: `READING_DURATION` (int, seconds), `VERBOSE` (true/false), `FLASH_ON_BATT` (true/false — flash NeoPixel on sensor trigger even when on battery; default false), `MQTT_TLS` (true/false — enable TLS for MQTT connection; default false, use with port 8883; broker must have a CA-signed certificate). Config is read from `/settings.toml` on the device filesystem.
 
 ## Constraints
 

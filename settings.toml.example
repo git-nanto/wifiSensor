@@ -21,6 +21,7 @@ MQTT_SERVER = "192.168.1.100"
 MQTT_PORT = 1883
 MQTT_USERNAME = "mqtt_user"
 MQTT_PASSWORD = "mqtt_password"
+#MQTT_TLS = false   # Set to true to enable TLS (use port 8883 typically)
 
 READING_DURATION = 60
 #VERBOSE = false

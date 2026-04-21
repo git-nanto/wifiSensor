@@ -5,6 +5,7 @@ Handles connecting to WiFi and publishing sensor data to MQTT broker
 
 import wifi
 import socketpool
+import ssl
 import adafruit_minimqtt.adafruit_minimqtt as MQTT
 
 def connect_wifi(ssid, password, timeout=10):
@@ -40,14 +41,18 @@ def send_mqtt_data(config, count, battery_voltage):
         print(f"[MQTT] Initializing MQTT client...")
         print(f"[MQTT] Broker: {config.mqtt_server}:{config.mqtt_port}")
         print(f"[MQTT] Username: {config.mqtt_username}")
-        
+        print(f"[MQTT] TLS: {'enabled' if config.mqtt_tls else 'disabled'}")
+
+        ssl_context = ssl.create_default_context() if config.mqtt_tls else None
+
         mqtt_client = MQTT.MQTT(
             broker=config.mqtt_server,
             port=config.mqtt_port,
             username=config.mqtt_username,
             password=config.mqtt_password,
             socket_pool=pool,
-            is_ssl=False,
+            is_ssl=config.mqtt_tls,
+            ssl_context=ssl_context,
             connect_retries=2,
             recv_timeout=5
         )

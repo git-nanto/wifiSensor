@@ -6,7 +6,7 @@ A flexible sensor system for ESP32-S3 (TinyPico-S3) that reads sensors, sends da
 
 - ✅ Modular sensor support (easy to add new sensors)
 - ✅ Simple text-based configuration (settings.toml)
-- ✅ MQTT data publishing
+- ✅ MQTT data publishing with optional TLS
 - ✅ Battery voltage monitoring
 - ✅ NeoPixel status indicator
 - ✅ WiFi connectivity with error handling
@@ -87,6 +87,7 @@ MQTT_SERVER = "192.168.1.100"
 MQTT_PORT = 1883
 MQTT_USERNAME = "mqtt_user"
 MQTT_PASSWORD = "mqtt_password"
+#MQTT_TLS = false    # Set to true for TLS (typically with port 8883)
 
 # Optional
 FLASH_ON_BATT = true
@@ -191,7 +192,7 @@ Save and the device will use your new sensor!
   - WIFI_SSID, WIFI_PASSWORD
   - SENSOR_NAME, SENSOR_TYPE
   - MQTT_SERVER, MQTT_PORT, MQTT_USERNAME, MQTT_PASSWORD
-- Optional fields: READING_DURATION, VERBOSE, FLASH_ON_BATT
+- Optional fields: READING_DURATION, VERBOSE, FLASH_ON_BATT, MQTT_TLS
 
 ### WiFi won't connect
 - Verify SSID and password are correct
@@ -202,7 +203,8 @@ Save and the device will use your new sensor!
 - Verify MQTT server IP is correct and reachable
 - Check MQTT username/password
 - Ensure MQTT broker is running
-- Check port (default 1883)
+- Check port (default 1883 plaintext, 8883 for TLS)
+- If using `MQTT_TLS = true`, broker must have a valid certificate signed by a trusted CA; self-signed certs will fail certificate verification
 
 ### USB drive not appearing
 - This is normal! USB is always writable
