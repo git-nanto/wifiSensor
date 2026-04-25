@@ -133,6 +133,7 @@
     margin-right: 6px;
     vertical-align: middle;
   }
+  .toc-tag-setup { background: #ea580c; }
   .toc-tag-func { background: var(--clr-tag-func); }
   .toc-tag-tech { background: var(--clr-tag-tech); }
   .toc-tag-arch { background: var(--clr-tag-arch); }
@@ -164,6 +165,7 @@
     font-size: .9rem;
     flex-shrink: 0;
   }
+  .part-setup .part-num { background: #fff7ed; color: #ea580c; }
   .part-func .part-num { background: #ecfdf5; color: var(--clr-tag-func); }
   .part-tech .part-num { background: #f5f3ff; color: var(--clr-tag-tech); }
   .part-arch .part-num { background: #fdf2f8; color: var(--clr-tag-arch); }
@@ -403,6 +405,18 @@
   <h3>Contents</h3>
 
   <div class="toc-section">
+    <a href="#part-setup"><span class="toc-tag toc-tag-setup"></span>Part 0 &mdash; Setup Guide</a>
+    <ul class="toc-sub">
+      <li><a href="#setup-prereqs">What You Need</a></li>
+      <li><a href="#setup-connect">Connect the Device</a></li>
+      <li><a href="#setup-files">Copy Project Files</a></li>
+      <li><a href="#setup-config">Edit settings.toml</a></li>
+      <li><a href="#setup-hivemq">Test with HiveMQ Cloud</a></li>
+      <li><a href="#setup-verify">Verify It's Working</a></li>
+    </ul>
+  </div>
+
+  <div class="toc-section">
     <a href="#part-func"><span class="toc-tag toc-tag-func"></span>Part I &mdash; Functional Spec</a>
     <ul class="toc-sub">
       <li><a href="#func-overview">Overview</a></li>
@@ -452,6 +466,171 @@
 <!-- MAIN CONTENT                                                       -->
 <!-- ════════════════════════════════════════════════════════════════════ -->
 <main class="content">
+
+<!-- ┌─────────────────────────────────────────────────────────────────┐ -->
+<!-- │  PART 0 — SETUP & CONFIGURATION GUIDE                          │ -->
+<!-- └─────────────────────────────────────────────────────────────────┘ -->
+<div class="spec-part part-setup" id="part-setup">
+  <div class="part-num">0</div>
+  <h2>Setup &amp; Configuration Guide</h2>
+</div>
+<p>This section walks a first-time user through getting the device running from scratch — no prior CircuitPython or MQTT experience assumed.</p>
+
+<!-- ── 0.1 What You Need ── -->
+<h3 id="setup-prereqs">0.1 &ensp; What You Need</h3>
+<ul style="margin-bottom:1rem;">
+  <li>TinyPico-S3 board already flashed with CircuitPython (the board ships or can be flashed via UF2 — see <a href="#tech-deploy">§&thinsp;2.11</a>)</li>
+  <li>USB-C cable — <strong>must be a data cable</strong>, not a charge-only cable</li>
+  <li>A plain text editor (Notepad on Windows, TextEdit on Mac, or VS Code)</li>
+  <li>A 2.4&thinsp;GHz WiFi network and its password</li>
+  <li>An MQTT broker — HiveMQ Cloud free tier is used in §&thinsp;0.5 below</li>
+</ul>
+<div class="callout callout-warn">
+  <span class="callout-icon">&#9888;</span>
+  <div>The ESP32-S3 supports <strong>2.4&thinsp;GHz WiFi only</strong>. A 5&thinsp;GHz-only network will not work. Most home routers broadcast both bands — check your router settings if the device cannot connect.</div>
+</div>
+
+<!-- ── 0.2 Connect the Device ── -->
+<h3 id="setup-connect">0.2 &ensp; Connect the Device</h3>
+<ol class="flow-steps">
+  <li>Plug the USB-C cable into the TinyPico-S3 and into your computer.</li>
+  <li>A drive named <strong>CIRCUITPY</strong> will appear in your file explorer (Windows Explorer / macOS Finder). If it does not appear within 10 seconds, try a different cable or USB port — many cables are charge-only.</li>
+  <li>The LED on the board will flash <span style="color:var(--clr-yellow);font-weight:700;">yellow</span> briefly while booting, then turn <span style="color:var(--clr-red);font-weight:700;">red</span> because no <code>settings.toml</code> has been configured yet. This is expected.</li>
+</ol>
+<div class="callout callout-info">
+  <span class="callout-icon">&#9432;</span>
+  <div>The CIRCUITPY drive is a real USB mass-storage device — you can open, edit, and save files on it directly from your OS. There is no special software required to edit files. The device auto-reloads every time a file is saved.</div>
+</div>
+
+<!-- ── 0.3 Copy Project Files ── -->
+<h3 id="setup-files">0.3 &ensp; Copy Project Files</h3>
+<p>If the project files are not already on the device, copy them now. Open the CIRCUITPY drive and place the following at its root level:</p>
+<table>
+  <thead>
+    <tr><th>File / Folder</th><th>Destination on CIRCUITPY</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>code.py</code></td><td><code>CIRCUITPY/code.py</code></td></tr>
+    <tr><td><code>config.py</code></td><td><code>CIRCUITPY/config.py</code></td></tr>
+    <tr><td><code>sensor.py</code></td><td><code>CIRCUITPY/sensor.py</code></td></tr>
+    <tr><td><code>mqtt_sender.py</code></td><td><code>CIRCUITPY/mqtt_sender.py</code></td></tr>
+    <tr><td><code>lib/</code> (folder)</td><td><code>CIRCUITPY/lib/</code></td></tr>
+  </tbody>
+</table>
+<p>Do <strong>not</strong> create a <code>settings.toml</code> yet — that is the next step. The device will reset every 30&thinsp;s with a red LED until <code>settings.toml</code> is present and complete.</p>
+
+<!-- ── 0.4 Edit settings.toml ── -->
+<h3 id="setup-config">0.4 &ensp; Edit <code>settings.toml</code></h3>
+<p>All user configuration lives in a single file, <code>settings.toml</code>, at the root of the CIRCUITPY drive. Create it by copying <code>settings.toml.example</code> (if present) or creating a new file from scratch.</p>
+<p>Open the file in a text editor and fill in the values below. Lines starting with <code>#</code> are comments and are ignored by the device.</p>
+<pre><code><span class="cmt"># WiFi — must be 2.4 GHz</span>
+WIFI_SSID = <span class="str">"YourWiFiName"</span>
+WIFI_PASSWORD = <span class="str">"YourWiFiPassword"</span>
+
+<span class="cmt"># Sensor — choose a name and type</span>
+SENSOR_NAME = <span class="str">"door_sensor_1"</span>
+SENSOR_TYPE = <span class="str">"reed_switch"</span>
+
+<span class="cmt"># MQTT broker (see §0.5 for HiveMQ Cloud values)</span>
+MQTT_SERVER = <span class="str">"your-broker-address"</span>
+MQTT_PORT = <span class="num">1883</span>
+MQTT_USERNAME = <span class="str">"your-username"</span>
+MQTT_PASSWORD = <span class="str">"your-password"</span>
+
+<span class="cmt"># Optional — how many seconds to read before sending</span>
+READING_DURATION = <span class="num">60</span></code></pre>
+<div class="callout callout-warn">
+  <span class="callout-icon">&#9888;</span>
+  <div>
+    <strong>Formatting rules:</strong>
+    <ul style="margin-top:.4rem;">
+      <li>String values must be inside <strong>double quotes</strong>: <code>"value"</code></li>
+      <li>Numbers must be written <strong>without</strong> quotes: <code>1883</code></li>
+      <li>Boolean values: <code>true</code> or <code>false</code> (no quotes, lower-case)</li>
+      <li>The file must be named exactly <code>settings.toml</code> — no extensions, no spaces</li>
+    </ul>
+  </div>
+</div>
+<p>Save the file. The device will detect the save, reload, and attempt to connect. The LED should cycle through <span style="color:var(--clr-yellow);font-weight:700;">yellow</span> → <span style="color:var(--clr-green);font-weight:700;">green</span> → off. If it turns <span style="color:var(--clr-red);font-weight:700;">red</span>, a required field is missing or incorrect — see §&thinsp;1.8 for error descriptions.</p>
+
+<!-- ── 0.5 Test with HiveMQ Cloud ── -->
+<h3 id="setup-hivemq">0.5 &ensp; Test with HiveMQ Cloud</h3>
+<p>HiveMQ Cloud offers a <strong>free serverless tier</strong> that requires no credit card and is ideal for testing. Messages published by the device will appear in a web client within the dashboard.</p>
+
+<div class="card">
+  <h4>Step 1 &mdash; Create a free HiveMQ Cloud account</h4>
+  <p>Go to <strong>console.hivemq.cloud</strong> and sign up for a free account. Once logged in, click <em>Create new cluster</em> and choose the <strong>Serverless (Free)</strong> tier. The cluster will be provisioned in about a minute.</p>
+</div>
+
+<div class="card">
+  <h4>Step 2 &mdash; Note your cluster URL</h4>
+  <p>On the cluster overview page you will see a <em>Cluster URL</em> — it looks like <code>xxxxxxxx.s1.eu.hivemq.cloud</code>. Copy this; it becomes your <code>MQTT_SERVER</code> value.</p>
+</div>
+
+<div class="card">
+  <h4>Step 3 &mdash; Create credentials</h4>
+  <p>In the cluster dashboard, go to <strong>Access Management</strong> → <strong>Credentials</strong> → <strong>Add new credentials</strong>. Enter a username and a strong password. These become <code>MQTT_USERNAME</code> and <code>MQTT_PASSWORD</code> in <code>settings.toml</code>.</p>
+</div>
+
+<div class="card">
+  <h4>Step 4 &mdash; Update settings.toml</h4>
+  <p>HiveMQ Cloud requires TLS on port <strong>8883</strong>. Update <code>settings.toml</code> with:</p>
+<pre><code>MQTT_SERVER = <span class="str">"xxxxxxxx.s1.eu.hivemq.cloud"</span>
+MQTT_PORT = <span class="num">8883</span>
+MQTT_USERNAME = <span class="str">"your-hivemq-username"</span>
+MQTT_PASSWORD = <span class="str">"your-hivemq-password"</span>
+MQTT_TLS = <span class="kw">true</span></code></pre>
+  <p>Save the file. The device auto-reloads and will now connect with TLS encryption.</p>
+</div>
+
+<div class="card">
+  <h4>Step 5 &mdash; Subscribe and watch messages</h4>
+  <p>In the HiveMQ Cloud dashboard, open the <strong>Web Client</strong> (top-right of the cluster view). Connect using the same credentials, then subscribe to the wildcard topic <code>sensors/#</code> to receive all messages from the device.</p>
+  <p>After the device completes one reading cycle (<code>READING_DURATION</code> seconds), you should see two messages arrive:</p>
+  <ul style="margin-top:.4rem;">
+    <li><code>sensors/door_sensor_1/value</code> — the sensor count (e.g. <code>3</code>)</li>
+    <li><code>sensors/door_sensor_1/batt</code> — the battery voltage (e.g. <code>4.12</code>)</li>
+  </ul>
+</div>
+
+<div class="callout callout-note">
+  <span class="callout-icon">&#10003;</span>
+  <div><strong>Quick test without an account:</strong> HiveMQ also provides a public shared broker at <code>broker.hivemq.com</code> on port <code>1883</code> (no TLS, no credentials required — leave username/password as any non-empty string). This is fine for a 5-minute sanity check but is publicly readable — do not use it for production.</div>
+</div>
+
+<!-- ── 0.6 Verify It's Working ── -->
+<h3 id="setup-verify">0.6 &ensp; Verify It's Working</h3>
+<p>A healthy device cycles through the following LED states continuously:</p>
+<div class="led-grid">
+  <div class="led-item"><div class="led-dot" style="background:var(--clr-yellow);"></div>Booting &amp; loading config</div>
+  <div class="led-item"><div class="led-dot" style="background:var(--clr-green);"></div>Config OK / WiFi connected</div>
+  <div class="led-item"><div class="led-dot" style="background:#1e293b; border-color:#94a3b8;"></div>Off — reading sensor</div>
+  <div class="led-item"><div class="led-dot" style="background:var(--clr-blue);"></div>Sending MQTT data</div>
+</div>
+<p>If the LED stays <span style="color:var(--clr-red);font-weight:700;">red</span>, connect a serial terminal to get the error message:</p>
+<table>
+  <thead>
+    <tr><th>Tool</th><th>How to use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Mu Editor</strong></td><td>Free, beginner-friendly. Open Mu, click <em>Serial</em> button. Recommended for beginners.</td></tr>
+    <tr><td><strong>Thonny</strong></td><td>Free Python IDE. Go to <em>Tools → Options → Interpreter</em> and select CircuitPython.</td></tr>
+    <tr><td><strong>PuTTY / screen</strong></td><td>Any serial terminal at <strong>115200 baud</strong>. On Windows: check Device Manager for the COM port. On Mac/Linux: <code>ls /dev/tty.*</code> to find the port.</td></tr>
+  </tbody>
+</table>
+<p>The serial output will print the exact missing config key or error message, making it straightforward to diagnose. Common first-run issues:</p>
+<table>
+  <thead>
+    <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Red LED immediately on boot</td><td><code>settings.toml</code> missing or has a typo in a required field</td><td>Check the file name and all required keys (see §&thinsp;1.7)</td></tr>
+    <tr><td>Green LED then red after 10&thinsp;s</td><td>WiFi connection failed</td><td>Verify SSID/password; confirm it is a 2.4&thinsp;GHz network</td></tr>
+    <tr><td>Green then blue then nothing in broker</td><td>MQTT auth failed or wrong port/TLS setting</td><td>Check username, password, port, and whether <code>MQTT_TLS</code> matches the broker setting</td></tr>
+    <tr><td>CIRCUITPY drive not appearing</td><td>Charge-only USB cable</td><td>Try a different cable; data cables usually come with devices</td></tr>
+  </tbody>
+</table>
+
 
 <!-- ┌─────────────────────────────────────────────────────────────────┐ -->
 <!-- │  PART I — FUNCTIONAL SPECIFICATION                              │ -->
