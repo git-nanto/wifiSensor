@@ -489,7 +489,15 @@
   </p>
 </div>
 <div class="card">
-  <h4>UC-2 &mdash; Environmental Monitoring (Template)</h4>
+  <h4>UC-2 &mdash; Magnet Proximity Counter</h4>
+  <p>
+    An A3213 Hall Effect switch on IO1 counts magnet pass-by events (e.g.&nbsp;wheel
+    rotation, lid open/close) over a configurable period, then publishes the count
+    via MQTT. Open-drain output with internal pull-up; same counting logic as the reed switch.
+  </p>
+</div>
+<div class="card">
+  <h4>UC-3 &mdash; Environmental Monitoring (Template)</h4>
   <p>
     A temperature sensor (DHT22, DS18B20, etc.) periodically reads ambient
     temperature and publishes it to MQTT. Provided as a stub for user
@@ -497,7 +505,7 @@
   </p>
 </div>
 <div class="card">
-  <h4>UC-3 &mdash; Motion Detection (Template)</h4>
+  <h4>UC-4 &mdash; Motion Detection (Template)</h4>
   <p>
     A PIR sensor counts motion events over a window and publishes the count.
     Provided as a stub for user implementation.
@@ -523,12 +531,12 @@
   <div class="led-item"><div class="led-dot" style="background:var(--clr-green);"></div>WiFi connected / Config OK</div>
   <div class="led-item"><div class="led-dot" style="background:var(--clr-blue);"></div>Sending MQTT data</div>
   <div class="led-item"><div class="led-dot" style="background:var(--clr-red);"></div>Error / missing config</div>
-  <div class="led-item"><div class="led-dot" style="background:var(--clr-pink);"></div>Reed switch trigger (USB only)</div>
+  <div class="led-item"><div class="led-dot" style="background:var(--clr-pink);"></div>Sensor trigger (USB or FLASH_ON_BATT)</div>
   <div class="led-item"><div class="led-dot" style="background:#1e293b; border-color:#94a3b8;"></div>Off &mdash; reading sensor</div>
 </div>
 <div class="callout callout-info">
   <span class="callout-icon">&#9432;</span>
-  <div>The pink trigger flash only appears when USB is connected, to avoid wasting power on battery.</div>
+  <div>The pink trigger flash appears when USB is connected, or when <code>FLASH_ON_BATT = true</code> is set in <code>settings.toml</code>. By default it is suppressed on battery to save power.</div>
 </div>
 
 <!-- ── 1.5 Sensor Types ── -->
@@ -541,6 +549,12 @@
     <tr>
       <td><code>reed_switch</code></td>
       <td>Counts magnetic reed switch closures over the reading window. Wired between IO6 and GND; internal pull-up enabled. 50&thinsp;ms debounce.</td>
+      <td><code>int</code> (count)</td>
+      <td><span class="tag tag-impl">Implemented</span></td>
+    </tr>
+    <tr>
+      <td><code>hall_effect</code></td>
+      <td>A3213 Hall Effect switch &mdash; counts magnet detections over the reading window. Open-drain output on IO1; internal pull-up enabled. 50&thinsp;ms debounce. Triggers on LOW (south-pole magnet near).</td>
       <td><code>int</code> (count)</td>
       <td><span class="tag tag-impl">Implemented</span></td>
     </tr>
@@ -603,6 +617,7 @@
     <tr><td><code>MQTT_PASSWORD</code></td><td>string</td><td>&mdash;</td><td><span class="tag tag-req">Req</span></td><td>Broker authentication password</td></tr>
     <tr><td><code>READING_DURATION</code></td><td>int</td><td><code>60</code></td><td><span class="tag tag-opt">Opt</span></td><td>Sensor read window in seconds</td></tr>
     <tr><td><code>VERBOSE</code></td><td>bool</td><td><code>true</code></td><td><span class="tag tag-opt">Opt</span></td><td>Enable verbose serial logging</td></tr>
+    <tr><td><code>FLASH_ON_BATT</code></td><td>bool</td><td><code>false</code></td><td><span class="tag tag-opt">Opt</span></td><td>Flash pink LED on sensor trigger even when running on battery</td></tr>
   </tbody>
 </table>
 
@@ -696,7 +711,7 @@
   <li>Each line is split on the first <code>=</code>.</li>
   <li>Values are stripped of surrounding whitespace, double quotes, and single quotes.</li>
   <li>Integer fields (<code>MQTT_PORT</code>, <code>READING_DURATION</code>) are cast with <code>int()</code>.</li>
-  <li>Boolean field (<code>VERBOSE</code>) accepts <code>true</code>, <code>1</code>, <code>yes</code> (case-insensitive).</li>
+  <li>Boolean fields (<code>VERBOSE</code>, <code>FLASH_ON_BATT</code>) accept <code>true</code>, <code>1</code>, <code>yes</code> (case-insensitive).</li>
 </ul>
 <h4>Config.is_configured()</h4>
 <p>Returns <code>True</code> only when all required fields are non-<code>None</code> and truthy:</p>
@@ -725,7 +740,8 @@
     <tr><td><code>get_sensor_type</code></td><td><code>(self) -&gt; str</code></td><td>Return the type key string</td></tr>
   </tbody>
 </table>
-<p>Optional: <code>set_pixel_callback(callback)</code> &mdash; if present, <code>code.py</code> injects the NeoPixel control function.</p>
+<p>Optional: <code>set_pixel_callback(callback)</code> &mdash; if present, <code>code.py</code> injects the NeoPixel control function.<br>
+Optional: <code>set_flash_on_batt(value)</code> &mdash; if present, <code>code.py</code> passes the <code>FLASH_ON_BATT</code> config value to enable LED flash on battery.</p>
 
 <h4>ReedSwitchSensor Detail</h4>
 <table>
@@ -739,7 +755,24 @@
     <tr><td>Debounce delay</td><td>50&thinsp;ms</td></tr>
     <tr><td>Polling interval</td><td>10&thinsp;ms (<code>asyncio.sleep(0.01)</code>)</td></tr>
     <tr><td>Progress report interval</td><td>Every 10&thinsp;s to serial console</td></tr>
-    <tr><td>Visual feedback</td><td>Pink flash (255,&thinsp;0,&thinsp;128) on trigger, only when USB connected</td></tr>
+    <tr><td>Visual feedback</td><td>Pink flash (255,&thinsp;0,&thinsp;128) on trigger when USB connected or <code>FLASH_ON_BATT</code> enabled</td></tr>
+  </tbody>
+</table>
+
+<h4>HallEffectSensor Detail</h4>
+<table>
+  <thead>
+    <tr><th>Parameter</th><th>Value</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Default pin</td><td><code>board.IO1</code></td></tr>
+    <tr><td>Pin mode</td><td>Input with internal pull-up (<code>digitalio.Pull.UP</code>)</td></tr>
+    <tr><td>Trigger edge</td><td>Falling (open-drain output goes LOW when south-pole magnet detected)</td></tr>
+    <tr><td>Debounce delay</td><td>50&thinsp;ms</td></tr>
+    <tr><td>Polling interval</td><td>10&thinsp;ms (<code>asyncio.sleep(0.01)</code>)</td></tr>
+    <tr><td>Progress report interval</td><td>Every 10&thinsp;s to serial console</td></tr>
+    <tr><td>Visual feedback</td><td>Pink flash (255,&thinsp;0,&thinsp;128) on trigger when USB connected or <code>FLASH_ON_BATT</code> enabled</td></tr>
+    <tr><td>Wiring</td><td>IO1 (signal), GND, VBAT (power)</td></tr>
   </tbody>
 </table>
 
@@ -810,7 +843,7 @@
 <ul style="margin-bottom:1rem;">
   <li><strong>WiFi radio</strong> is disabled between send cycles to reduce current draw.</li>
   <li><strong>Serial logging</strong> is suppressed when USB is disconnected (<code>supervisor.runtime.usb_connected</code> check). The <code>debug_print()</code> wrapper in <code>code.py</code> gates output.</li>
-  <li><strong>NeoPixel trigger flash</strong> is suppressed on battery (USB-disconnected) to save power.</li>
+  <li><strong>NeoPixel trigger flash</strong> is suppressed on battery by default. Set <code>FLASH_ON_BATT = true</code> to override and flash on every trigger regardless of power source.</li>
   <li><strong>Battery voltage</strong> is read via <code>tinys3.get_battery_voltage()</code> (ADC on the battery sense pin) once per send cycle.</li>
 </ul>
 
@@ -830,6 +863,9 @@
     <tr><td>Reed switch debounce</td><td>50&thinsp;ms</td><td><code>sensor.py:20</code></td></tr>
     <tr><td>Reed switch poll interval</td><td>10&thinsp;ms</td><td><code>sensor.py:83</code></td></tr>
     <tr><td>Reed switch progress report</td><td>Every 10&thinsp;s</td><td><code>sensor.py:61</code></td></tr>
+    <tr><td>Hall effect debounce</td><td>50&thinsp;ms</td><td><code>sensor.py:106</code></td></tr>
+    <tr><td>Hall effect poll interval</td><td>10&thinsp;ms</td><td><code>sensor.py:169</code></td></tr>
+    <tr><td>Hall effect progress report</td><td>Every 10&thinsp;s</td><td><code>sensor.py:147</code></td></tr>
     <tr><td>Config load failure reset delay</td><td>30&thinsp;s</td><td><code>code.py:150-168</code></td></tr>
     <tr><td>Fatal error reset delay</td><td>10&thinsp;s</td><td><code>code.py:206</code></td></tr>
     <tr><td>WiFi connected LED hold</td><td>1&thinsp;s</td><td><code>code.py:60</code></td></tr>
@@ -892,7 +928,7 @@
  ├──────────────────────────────────────────────────────────────────────────┤
  │                        HARDWARE                                         │
  │                                                                         │
- │   ESP32-S3 SoC  ·  WiFi Radio  ·  GPIO (IO6)  ·  ADC (Batt)  ·  LED   │
+ │   ESP32-S3 SoC · WiFi Radio · GPIO (IO1, IO6) · ADC (Batt) · LED      │
  │                                                                         │
  └──────────────────────────────────────────────────────────────────────────┘
 </pre>
@@ -917,8 +953,9 @@
    │  sensor.py  │   │  code.py    │   │mqtt_sender.py│
    │             │   │  (main)     │   │              │
    │ ReedSwitch  │◄──┤             ├──►│ connect_wifi │
-   │ Temperature │   │ main_loop   │   │ send_mqtt    │
-   │ Motion      │   │ send_async  │   │ disconnect   │
+   │ HallEffect  │   │ main_loop   │   │ send_mqtt    │
+   │ Temperature │   │ send_async  │   │ disconnect   │
+   │ Motion      │   │             │   │              │
    │ get_sensor()│   │             │   │              │
    └──────┬──────┘   └──────┬──────┘   └──────┬───────┘
           │                  │                  │
@@ -1117,9 +1154,10 @@
 </p>
 <pre><code><span class="kw">def</span> <span class="fn">get_sensor</span>(sensor_type):
     sensors = {
-        <span class="str">"reed_switch"</span>: ReedSwitchSensor,
-        <span class="str">"temperature"</span>: TemperatureSensor,
-        <span class="str">"motion"</span>:      MotionSensor,
+        <span class="str">"reed_switch"</span>:  ReedSwitchSensor,
+        <span class="str">"hall_effect"</span>:  HallEffectSensor,
+        <span class="str">"temperature"</span>:  TemperatureSensor,
+        <span class="str">"motion"</span>:       MotionSensor,
     }
     sensor_class = sensors.get(sensor_type.lower())
     <span class="kw">if</span> sensor_class:
@@ -1136,7 +1174,8 @@
   └── [optional] set_pixel_callback(fn)
 
   Implementations:
-  ├── ReedSwitchSensor   ← fully implemented, production-ready
+  ├── ReedSwitchSensor    ← fully implemented, production-ready
+  ├── HallEffectSensor    ← fully implemented, production-ready
   ├── TemperatureSensor   ← template / placeholder
   └── MotionSensor        ← template / placeholder
 </pre>

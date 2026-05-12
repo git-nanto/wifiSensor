@@ -14,10 +14,16 @@ A flexible sensor system for ESP32-S3 (TinyPico-S3) that reads sensors, sends da
 
 ## Hardware Setup
 
-### Reed Switch (Default Sensor)
+### Reed Switch
 - One wire to **IO6**
 - Other wire to **GND**
 - Internal pullup enabled in code
+
+### A3213 Hall Effect Sensor
+- Signal to **IO1**
+- GND to **GND**
+- VCC to **VBAT**
+- Internal pullup on IO1 (external 10k recommended for production)
 
 ### NeoPixel Status LED
 - Built-in on TinyPico-S3
@@ -81,6 +87,9 @@ MQTT_SERVER = "192.168.1.100"
 MQTT_PORT = 1883
 MQTT_USERNAME = "mqtt_user"
 MQTT_PASSWORD = "mqtt_password"
+
+# Optional
+FLASH_ON_BATT = true
 ```
 
 **Save the file** - the device will automatically reload and use the new settings!
@@ -90,8 +99,13 @@ MQTT_PASSWORD = "mqtt_password"
 Change `SENSOR_TYPE` in settings.toml to switch sensors:
 
 ### Currently Implemented:
-- **`reed_switch`** - Reed switch counter (default)
-  - Counts switch closures over 60 seconds
+- **`reed_switch`** - Reed switch counter
+  - Counts switch closures over reading duration
+  - Pin: IO6, internal pullup
+  - Publishes count to MQTT
+- **`hall_effect`** - A3213 Hall Effect switch
+  - Counts magnet detections over reading duration
+  - Pin: IO1, internal pullup (open-drain output)
   - Publishes count to MQTT
 
 ### Example Templates (modify in sensor.py):
@@ -114,6 +128,7 @@ Example:
 - 🟢 **GREEN** - WiFi connected / Config OK
 - 🔵 **BLUE** - Sending MQTT data
 - 🔴 **RED** - Error / missing configuration
+- 🩷 **PINK** - Sensor trigger flash (USB connected, or `FLASH_ON_BATT = true`)
 - ⚫ **OFF** - Reading sensor (normal operation)
 
 ## Operation
@@ -176,6 +191,7 @@ Save and the device will use your new sensor!
   - WIFI_SSID, WIFI_PASSWORD
   - SENSOR_NAME, SENSOR_TYPE
   - MQTT_SERVER, MQTT_PORT, MQTT_USERNAME, MQTT_PASSWORD
+- Optional fields: READING_DURATION, VERBOSE, FLASH_ON_BATT
 
 ### WiFi won't connect
 - Verify SSID and password are correct

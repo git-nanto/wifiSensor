@@ -10,23 +10,21 @@ WIFI_PASSWORD = "YourWiFiPassword"
 SENSOR_NAME = "door_sensor_1"
 SENSOR_TYPE = "reed_switch"
 
-# Available sensor types:
-# - "reed_switch" : Reed switch counter (default)
-# - "temperature" : Temperature sensor
-# - "motion"      : PIR motion sensor
-# Add your own sensors to sensor.py!
+# SAP APM / Cumulocity IoT MQTT Settings
+# Tenant host: copy from your browser URL bar in SAP APM
+# e.g. ta3aa27a1-6f60-4ac3-899c-e04230ed449b.eu20.cy.iot.sap
+MQTT_SERVER = "your-tenant-host.eu20.cy.iot.sap"
+MQTT_PORT = 8883
+MQTT_TLS = true
 
-# MQTT Broker Settings
-MQTT_SERVER = "192.168.1.100"
-MQTT_PORT = 1883
-MQTT_USERNAME = "mqtt_user"
-MQTT_PASSWORD = "mqtt_password"
+# Username format: <TenantID>/device_<DeviceID>
+# TenantID: user menu (top right) -> Platform Info -> Tenant ID
+# DeviceID: shown under Owner field in Device Status (without "device_" prefix)
+MQTT_USERNAME = "t988622/device_006064ce800d"
+MQTT_PASSWORD = "your-csv-password"
+
+# Client ID must exactly match the Device ID from the CSV upload
+MQTT_CLIENT_ID = "006064ce800d"
 
 READING_DURATION = 60
 #VERBOSE = false
-
-# Notes:
-# - Strings must be in quotes: "value"
-# - Numbers without quotes: 1883
-# - Lines starting with # are comments
-# - Save this file and the device will automatically reload

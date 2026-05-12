@@ -98,6 +98,8 @@ async def main_loop(config, sensor):
     # Set pixel callback for sensor (for USB connection indicator)
     if hasattr(sensor, 'set_pixel_callback'):
         sensor.set_pixel_callback(set_pixel)
+    if hasattr(sensor, 'set_flash_on_batt'):
+        sensor.set_flash_on_batt(config.flash_on_batt)
     
     while True:
         # OFF while reading sensor

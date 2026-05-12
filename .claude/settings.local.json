@@ -11,7 +11,11 @@
       "Bash(git commit:*)",
       "Bash(git config:*)",
       "Bash(git push:*)",
-      "Bash(git rm:*)"
+      "Bash(git rm:*)",
+      "Bash(find /d/lib -type f -name *.py)",
+      "Bash(grep -E '\\\\.\\(py|toml|env\\)$')",
+      "Bash(git -C \"D:/\" status)",
+      "Bash(git -C \"D:/\" checkout config.py)"
     ]
   }
 }
