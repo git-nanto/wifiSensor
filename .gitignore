@@ -10,3 +10,9 @@ lib/
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Windows/macOS filesystem artifacts
+.fseventsd/
+System Volume Information/
+boot_out.txt
+sd/
